@@ -1,54 +1,34 @@
 # Entregable — CineLux
 
-## Árbol de componentes y datos
+La [guía de puesta en marcha](../README.md) incluye la instalación, los puertos, las variables de entorno y la comprobación manual de la interfaz.
 
-```text
-App: search, favorites y notice; useDebounce
-├── Header: recibe solo favoriteCount = favorites.length
-├── Hero: recibe movie, search y onSearchChange
-│   ├── Button: navega a la cartelera o limpia el filtro
-│   └── MovieSearch: input controlado por search
-├── Premieres: usePremieres (status, data, error y retry)
-│   ├── PremiereSkeleton: presentación de carga; useWindowSize
-│   └── PremiereCarousel: películas y referencia de desplazamiento
-├── MovieList: películas, búsqueda y favoritas; useWindowSize;
-│   │          calcula las películas filtradas sin duplicarlas en estado
-│   └── MovieCard: recibe movie, isFavorite y onToggleFavorite
-│       └── Button: comunica el clic sin conocer el aviso
-├── Footer
-└── Aviso emergente: muestra notice en una región accesible
-```
+## Contrato de la API
 
-`favorites` vive en `App`, el antecesor común de la cabecera y la cartelera; el contador se deriva como `favorites.length`, sin guardarlo como otro estado. Si el contador viviera únicamente en `Header`, las tarjetas, que son sus hermanas y no sus hijas, no podrían actualizarlo mediante el flujo habitual de props. Sería necesario elevar el estado o introducir otro mecanismo compartido. La cabecera solo recibe un número, no toda la lista.
+| Operación | Ruta | Respuesta esperada |
+| --- | --- | --- |
+| Listar | `GET /api/movies` | `200` y un arreglo JSON, incluso si está vacío. |
+| Crear | `POST /api/movies` | `201` y la película guardada con su identificador. El único campo obligatorio es `titulo` (1 a 100 caracteres). |
+| Eliminar | `DELETE /api/movies/:id` | `204` sin cuerpo, o `404` si el identificador no existe. |
 
-Los identificadores favoritos se guardan en `localStorage` bajo `cinelux-favorites`. Una tarjeta invoca la función recibida por props; `App` cambia los datos y controla el aviso durante tres segundos. La tarjeta no sabe cómo se presenta el mensaje.
+`POST` acepta JSON. Los campos opcionales son `sinopsis`, `clasificacion`, `valoracion` (de 0 a 5), `horarios` (arreglo de horas `HH:MM`) y `poster` (URL HTTP o HTTPS). Un dato inválido devuelve `400` y un objeto con `message` en español. El servidor no descarga la imagen; el navegador la muestra como póster.
 
-## Adaptador, búsqueda y pantalla
+## Flujo de datos y estados
 
-Los datos locales de `src/data/moviesData.js` usan nombres de origen en español. `src/utils/movieAdapter.js` los transforma al modelo de la aplicación (`title`, `image`, `schedules`, etc.) antes de distribuirlos. No se consume una API real.
+`App` usa `useMovies`, que llama a `src/api/movies.js`. Axios consulta la API y `movieAdapter.js` transforma los campos del servidor (`titulo`, `horarios`, etc.) al modelo que consumen los componentes. El banner, el carrusel y la cartelera comparten esa lista. Cuando el servidor confirma un `POST` o `DELETE`, se actualiza la lista en React sin recargar ni volver a solicitar el catálogo completo.
 
-`useDebounce`, utilizado por `App`, extrae el temporizador que retrasa el filtrado 500 ms y cancela el temporizador anterior. **Limpiar filtro** vacía el campo y muestra inmediatamente toda la cartelera.
+- **Carga:** aviso «Cargando cartelera…» y esqueleto en el carrusel.
+- **Datos:** tarjetas y formulario; se diferencia un catálogo vacío de una búsqueda sin coincidencias.
+- **Error:** aviso con el motivo disponible (conexión, tiempo de espera o respuesta de la API). La carga se puede reintentar; un error al guardar o eliminar conserva la lista y muestra el mensaje de esa operación.
 
-`useWindowSize` extrae el estado del tamaño de la ventana y la gestión del listener de redimensionamiento, que retira al desmontarse. Lo comparten **`MovieList`**, que calcula el número de columnas de la cartelera, y **`PremiereSkeleton`**, que adapta el número de tarjetas de carga. Cada componente invoca el hook y mantiene su propia suscripción; el hook no comparte una instancia de estado entre ellos. Ambos utilizan `getMovieColumns`: 1 columna por debajo de 520 px, 2 desde 520 px, 3 desde 760 px y 4 desde 1100 px. La lógica de tamaño vive en los componentes que la necesitan, no en `App`.
+## Comprobación de CORS
 
-`usePremieres`, utilizado por `Premieres`, extrae los estados de la petición simulada y el reintento. La interfaz está construida con React y componentes CSS propios; no integra una biblioteca de componentes externa. Se usan fuentes del sistema para no depender de servicios externos.
-
-## Estrenos simulados y comprobación manual
-
-`usePremieres` simula una petición de un segundo con las primeras cinco películas adaptadas de la cartelera; no son datos reales de próximos estrenos. Se muestran un esqueleto durante la espera, un carrusel cuando hay datos y un error con reintento en caso de fallo. Para forzar el fallo, añade `?premieresError=1` a la dirección. Mientras esté presente, cada reintento también fallará; retíralo y recarga para volver al caso de éxito.
-
-1. Carga la página: observa el esqueleto y después el carrusel; usa sus flechas o desplázalo horizontalmente.
-2. Fuerza el error como se indica arriba y prueba el botón de reintento.
-3. Escribe un título y espera 500 ms; limpia el filtro y comprueba que el campo se vacía y la cartelera se restablece. Busca un título inexistente para ver el estado vacío.
-4. Marca y desmarca una favorita: comprueba el aviso, el contador y la persistencia tras recargar.
-5. Cambia el ancho de la ventana y revisa cabecera, banner, cartelera y pie en móvil y escritorio.
-
-## Comandos
+Con la API activa, envía un preflight desde el origen del cliente:
 
 ```bash
-npm install
-npm run dev
-npm run lint
-npm run build
-npm test
+curl -i -X OPTIONS http://localhost:3001/api/movies \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: POST' \
+  -H 'Access-Control-Request-Headers: Content-Type'
 ```
+
+Debe responder `204` con `Access-Control-Allow-Origin: http://localhost:5173` y permitir `Content-Type`. Repite con `Origin: http://localhost:9999`: debe devolver `403` sin `Access-Control-Allow-Origin`. Para `DELETE`, el preflight de `/api/movies/1` admite `DELETE` y no requiere encabezados adicionales. Las pruebas de `npm test` también comprueban ambos casos.

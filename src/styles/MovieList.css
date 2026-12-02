@@ -34,3 +34,65 @@
 .movie-list__empty-text {
   color: var(--color-text-muted);
 }
+
+.movie-list__form,
+.movie-list__state {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.movie-list__state {
+  border-inline-start: 4px solid var(--color-accent);
+}
+
+.movie-list__state--error {
+  border-inline-start-color: #fb7185;
+  background: #331b27;
+}
+
+.movie-list__state--success {
+  border-inline-start-color: #4ade80;
+}
+
+.movie-list__state .btn {
+  margin-top: var(--space-3);
+}
+
+.movie-list__form fieldset {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  border: 0;
+  margin-top: var(--space-3);
+}
+
+.movie-list__form label {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.movie-list__form summary {
+  cursor: pointer;
+}
+
+.movie-list__form .btn {
+  justify-self: start;
+}
+
+.movie-list__fields {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  margin-top: var(--space-3);
+}
+
+.movie-list__synopsis { grid-column: 1 / -1; }
+.movie-list__synopsis textarea { resize: vertical; }
+
+.movie-card__delete {
+  width: 100%;
+  color: #fda4af;
+}

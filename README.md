@@ -1,120 +1,53 @@
 # CineLux — Cartelera de películas
 
-Proyecto de la asignatura **Desarrollo de Aplicaciones Empresariales (ReactJS · 4-C24-A)**.
+Proyecto de **Desarrollo de Aplicaciones Empresariales · Servicios Web · 4-C24-A**.
+El cliente está hecho con React y Vite; el servidor expone una API HTTP en Node.js. React usa Axios para listar, agregar y eliminar películas sin recargar la página.
 
-Aplicación de cartelera de cine construida con **React + Vite** que muestra una película
-destacada (Hero) y la cartelera completa a partir de un archivo de datos.
+## Cómo levantar los dos servicios
 
-La arquitectura actualizada, el árbol de componentes y las instrucciones para comprobar
-los nuevos hooks y estrenos se encuentran en `docs/entregable.md`.
-
-## Estado, búsqueda y favoritas
-
-| Dato recordado | Dónde vive | Motivo y persistencia |
-|---|---|---|
-| Texto actual de búsqueda (`search`) | `App` | Lo comparten el campo de `Hero` y el filtrado de `MovieList`. Se actualiza en cada pulsación y se reinicia al recargar. |
-| Texto con retardo (`debouncedSearch`) | `App` | Permite filtrar solo después de 500 ms sin escribir; se comparte con `MovieList` y se reinicia al recargar. El temporizador se cancela al cambiar el texto o desmontar el componente. |
-| Identificadores de favoritas (`favorites`) | `App` | Las tarjetas reciben el estado y la función para alternarlo por props. Se guardan en `localStorage` con la clave `cinelux-favorites` y se recuperan al iniciar. Si el almacenamiento falla o contiene datos inválidos, se comienza con una lista vacía. |
-
-La cartelera y la película destacada son datos estáticos de `src/data/moviesData.js`, no estado mutable. Los resultados filtrados se calculan en `MovieList` a partir de la cartelera y la búsqueda, por lo que no se duplican en otro estado. El botón **Ver cartelera** desplaza a esa sección; no realiza una compra.
-
-Para comprobar el retardo, escribe varias letras seguidas: el campo cambia inmediatamente, pero los resultados aparecen tras una pausa de 500 ms. Busca un título inexistente para mostrar el estado vacío. Marca una favorita, recarga y comprueba que sigue marcada; vuelve a pulsar para quitarla.
-
-## 📸 Capturas de la búsqueda
-
-### Búsqueda con resultados
-<img width="846" height="634" alt="image" src="https://github.com/user-attachments/assets/3f8ac7a9-12c6-4c52-b16e-41ac82d5dcb5" />
-
-
-<!-- ![Búsqueda con películas coincidentes](docs/busqueda-con-resultados.png) -->
-
-### Búsqueda sin resultados
-
-Al buscar un título que no existe, la cartelera muestra el estado vacío:
-
-![Búsqueda sin películas coincidentes](docs/estado-vacio.png)
-
-## 🚀 Puesta en marcha
+Requisito: Node.js 22.12 o superior y npm. Ejecuta los comandos desde la raíz del repositorio.
 
 ```bash
-npm install     # instala las dependencias
-npm run dev     # levanta el servidor de desarrollo (http://localhost:5173)
-npm run build   # compila para producción
-npm run lint    # ejecuta el linter (Oxlint)
-npm test        # ejecuta las pruebas con Node.js
+npm ci
 ```
 
-## 🧱 Estructura del proyecto
+| Terminal | Comando | Dirección |
+| --- | --- | --- |
+| 1 — API | `npm run dev:api` | `http://localhost:3001/api/movies` |
+| 2 — Cliente | `npm run dev` | `http://localhost:5173` |
 
+Abre **`http://localhost:5173`**. Vite conserva el puerto indicado: si está ocupado, avisa en vez de elegir otro. Usa `localhost` en el navegador: `127.0.0.1` como origen del cliente no coincide con el permiso predeterminado.
+
+### Configuración opcional
+
+| Archivo local | Variable | Valor predeterminado y función |
+| --- | --- | --- |
+| `.env.api` (plantilla `.env.api.example`) | `CORS_ORIGIN` | `http://localhost:5173`: único origen web permitido, con protocolo, host y puerto si corresponde; sin ruta ni barra final. Con `NODE_ENV=production` se exige configurarlo explícitamente. |
+| `.env.api` | `API_HOST`, `API_PORT` | `127.0.0.1` y `3001`: interfaz y puerto donde escucha la API. |
+| `.env.local` (plantilla `.env.example`) | `VITE_API_URL` | `http://localhost:3001/api`: URL base que usa Axios. Reinicia Vite si la cambias; para un cliente compilado, vuelve a compilar. |
+
+No se usa un proxy de Vite: el navegador llama directamente al puerto de la API. El servidor responde a los preflight `OPTIONS` de creación y eliminación. Solo admite los métodos de cada ruta y, para `POST`, el encabezado `Content-Type`. No habilita comodines ni credenciales.
+
+## Cómo comprobar la entrega
+
+1. Abre la cartelera. Para distinguir **Cargando cartelera…** de los datos, activa una red lenta en las herramientas del navegador y recarga.
+2. En **Agregar película**, escribe un título y envíalo. Debe aparecer una tarjeta nueva sin recargar. Puedes abrir **Detalles opcionales** para registrar horarios, póster y otros datos.
+3. Pulsa **Eliminar** en esa tarjeta y confirma. La tarjeta debe desaparecer sin recargar. El formulario y las acciones de eliminación se bloquean mientras se guarda o elimina.
+4. Detén la API y recarga el cliente. En **Cartelera** aparecerá un error de conexión. Vuelve a levantar la API y pulsa **Reintentar**; la lista se recupera sin recargar.
+5. Para ver un error de validación, intenta registrar un horario `25:00`. La interfaz conserva el formulario y muestra la explicación de la API.
+
+```bash
+npm test       # pruebas del adaptador, la API, CORS y las operaciones con Axios
+npm run lint   # revisión estática
+npm run build  # compila el cliente
 ```
-src/
-├── components/          # Componentes funcionales de la interfaz
-│   ├── Header.jsx         → Nombre del cine y navegación
-│   ├── Hero.jsx           → Banner de la película destacada
-│   ├── Button.jsx         → Botón reutilizable con variantes
-│   ├── MovieSearch.jsx    → Campo de búsqueda controlado
-│   ├── MovieCard.jsx      → Tarjeta de una película
-│   ├── MovieList.jsx      → Recorre la cartelera con map
-│   └── Footer.jsx         → Datos de contacto e información
-├── data/
-│   └── moviesData.js      → Archivo de datos de la cartelera
-├── styles/              # Arquitectura de CSS
-│   ├── variables.css      → Design tokens (colores, tipografía, espacios…)
-│   ├── global.css         → Reset y estilos base
-│   ├── App.css            → Maquetación general
-│   └── <Componente>.css   → Estilos específicos de cada componente
-├── App.jsx              # Compone Header + Hero + MovieList + Footer
-└── main.jsx             # Punto de entrada de React
-```
 
-## 🎬 Recorte de la interfaz en componentes
+## Estructura y observaciones
 
-| Componente | Responsabilidad | Props que recibe |
-|---|---|---|
-| `Header` | Marca del cine, navegación y contador | `favoriteCount` |
-| `Hero` | Banner de la película destacada y búsqueda | `movie`, `search`, `onSearchChange` |
-| `Button` | Botón reutilizable | `children`, `variant` y atributos del botón |
-| `MovieSearch` | Campo de búsqueda controlado | `value`, `onChange` |
-| `MovieList` | Filtra la cartelera y dibuja las tarjetas o el estado vacío | `movies`, `search`, `favorites`, `onToggleFavorite`, `columns` |
-| `MovieCard` | Tarjeta y acción de favorita | `movie`, `isFavorite`, `onToggleFavorite` |
-| `Footer` | Contacto, horario de taquilla y redes | — |
+- `src/`: cliente React. `src/api/movies.js` centraliza Axios; `src/hooks/useMovies.js` mantiene la lista y el estado de las peticiones.
+- `server/`: API y catálogo inicial. En el primer arranque se crea `server/data/movies.json`, que conserva los cambios tras reiniciar. Este archivo no se versiona. Para restaurar los datos de ejemplo, detén la API, borra el archivo y vuelve a levantarla.
+- `tests/`: pruebas automatizadas. Las pruebas de API usan un directorio temporal y no modifican la cartelera local.
+- La búsqueda sigue aplicando un retardo de 500 ms y las favoritas se conservan en `localStorage`. La sección de estrenos muestra hasta cinco películas del catálogo de demostración; no depende de una fuente de estrenos externa.
+- Es un laboratorio local sin usuarios ni inicio de sesión. CORS controla el acceso desde otros orígenes en el navegador; **no** sustituye la autenticación si se publica la API.
 
-**Flujo de datos:** los datos viven una única vez en `moviesData.js`. `App.jsx` los lee y los
-pasa por *props* a sus hijos: `Hero` recibe la película destacada y `MovieList` recibe el array
-completo, que a su vez pasa una película a cada `MovieCard`. Los componentes hijos no importan
-los datos directamente, solo los reciben.
-
-## 🗂️ Datos de la cartelera (`src/data/moviesData.js`)
-
-El array `movies` contiene 8 películas, cada una con:
-
-- `id` — identificador único (se usa como `key` en el `map`)
-- `title` — título
-- `image` — URL de la imagen
-- `synopsis` — sinopsis
-- `classification` — clasificación (AA, A, B, B12, B15, C)
-- `rating` — valoración (sobre 5)
-- `schedules` — horarios de proyección
-- `featured` — booleano que marca la película destacada del Hero
-
-La función `getFeaturedMovie()` devuelve la película destacada (o la primera como respaldo).
-
-## 📦 Dependencias
-
-| Dependencia | Versión | Uso |
-|---|---|---|
-| `react` | ^19.3.1 | Librería de la interfaz |
-| `react-dom` | ^19.3.1 | Renderizado en el DOM |
-| `vite` | ^8.3.6 | Bundler y servidor de desarrollo |
-| `@vitejs/plugin-react` | ^6.1.2 | Soporte de React (HMR) en Vite |
-| `oxlint` | ^1.90.0 | Linter del proyecto |
-
-## 🐛 Errores típicos registrados
-
-Durante el desarrollo se provocaron y registraron tres errores habituales en React:
-
-| Error | Mensaje |
-|---|---|
-| Usar `class` en vez de `className` | `Invalid DOM property 'class'. Did you mean 'className'?` |
-| Devolver dos nodos raíz | `Adjacent JSX elements must be wrapped in an enclosing tag. Did you want a JSX fragment '<>...</>'?` |
-| Olvidar la `key` en el `map` | `Each child in a list should have a unique "key" prop.` |
+Consulta [las observaciones de entrega](docs/entregable.md) para el contrato de la API y la comprobación de CORS.

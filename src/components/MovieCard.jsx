@@ -3,7 +3,7 @@ import Button from './Button'
 
 // Tarjeta de una película. Recibe la película por props y muestra
 // su imagen, título, valoración y horarios.
-function MovieCard({ movie, isFavorite, onToggleFavorite }) {
+function MovieCard({ movie, isFavorite, onToggleFavorite, onDelete, pending }) {
   return (
     <article className="movie-card">
       <img className="movie-card__image" src={movie.image} alt={movie.title} />
@@ -28,6 +28,17 @@ function MovieCard({ movie, isFavorite, onToggleFavorite }) {
           onClick={() => onToggleFavorite(movie.id)}
         >
           {isFavorite ? '★ Favorita' : '☆ Agregar a favoritas'}
+        </Button>
+        <Button
+          className="movie-card__delete"
+          variant="outline"
+          aria-label={`Eliminar ${movie.title}`}
+          disabled={pending !== null}
+          onClick={() => {
+            if (window.confirm(`¿Eliminar «${movie.title}» de la cartelera?`)) onDelete(movie)
+          }}
+        >
+          {pending === movie.id ? 'Eliminando…' : 'Eliminar'}
         </Button>
       </div>
     </article>

@@ -1,5 +1,4 @@
 import { useRef } from 'react'
-import { usePremieres } from '../hooks/usePremieres'
 import { useWindowSize } from '../hooks/useWindowSize'
 import { getMovieColumns } from '../utils/layout.js'
 import Button from './Button'
@@ -38,16 +37,13 @@ function PremiereCarousel({ movies }) {
   )
 }
 
-function Premieres() {
-  // El parámetro permite comprobar el error sin depender de un servidor.
-  const shouldFail = new URLSearchParams(window.location.search).get('premieresError') === '1'
-  const { status, data, error, retry } = usePremieres(shouldFail)
+function Premieres({ movies, status }) {
   return (
     <section className="premieres" id="estrenos" aria-labelledby="premieres-title">
       <h2 id="premieres-title" className="section-title">Próximos estrenos</h2>
       {status === 'loading' && <div role="status"><p>Cargando estrenos…</p><PremiereSkeleton /></div>}
-      {status === 'error' && <div role="alert"><p>{error}</p><Button variant="outline" onClick={retry}>Reintentar</Button></div>}
-      {status === 'success' && <PremiereCarousel movies={data} />}
+      {status === 'error' && <p>No se pudieron mostrar los estrenos. Consulta el error en la <a href="#cartelera"><u>cartelera</u></a>.</p>}
+      {status === 'success' && (movies.length ? <PremiereCarousel movies={movies} /> : <p>No hay estrenos para mostrar.</p>)}
     </section>
   )
 }

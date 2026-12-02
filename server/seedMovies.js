@@ -1,10 +1,5 @@
-import { adaptMovie } from '../utils/movieAdapter.js'
-
-// Cartelera: archivo de datos de la aplicación.
-// Cada película tiene: id, título, imagen, sinopsis, clasificación, valoración y horarios.
-// La propiedad `featured` marca la película destacada que se muestra en el Hero.
-
-const rawMovies = [
+// Cartelera de demostración para inicializar el almacenamiento del servidor.
+export const seedMovies = [
   {
     id: 1,
     titulo: 'El Último Horizonte',
@@ -94,10 +89,3 @@ const rawMovies = [
     destacada: false,
   },
 ]
-
-export const movies = rawMovies.map(adaptMovie)
-
-// Devuelve la película destacada para el Hero (o la primera como respaldo).
-export function getFeaturedMovie() {
-  return movies.find((movie) => movie.featured) ?? movies[0]
-}

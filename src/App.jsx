@@ -5,19 +5,20 @@ import MovieList from './components/MovieList'
 import Footer from './components/Footer'
 import Premieres from './components/Premieres'
 import { useDebounce } from './hooks/useDebounce'
+import { useMovies } from './hooks/useMovies'
 import './styles/Toast.css'
-import { movies, getFeaturedMovie } from './data/moviesData'
 import './styles/App.css'
 
 function App() {
-  const featuredMovie = getFeaturedMovie()
+  const { movies, status, error, retry, pending, feedback, createMovie, removeMovie } = useMovies()
+  const featuredMovie = movies.find((movie) => movie.featured) ?? movies[0]
   const [search, setSearch] = useState('')
   const debouncedSearch = useDebounce(search, 500)
   const [notice, setNotice] = useState(null)
   const [favorites, setFavorites] = useState(() => {
     try {
       const stored = JSON.parse(localStorage.getItem('cinelux-favorites') || '[]')
-      return Array.isArray(stored) ? stored.filter((id) => movies.some((movie) => movie.id === id)) : []
+      return Array.isArray(stored) ? stored.filter((id) => Number.isSafeInteger(id) && id > 0) : []
     } catch {
       return []
     }
@@ -37,6 +38,18 @@ function App() {
     }
   }, [favorites])
 
+  async function addToCartelera(fields) {
+    const created = await createMovie(fields)
+    if (created) setSearch('')
+    return created
+  }
+
+  async function deleteFromCartelera(movie) {
+    if (await removeMovie(movie)) {
+      setFavorites((current) => current.filter((id) => id !== movie.id))
+    }
+  }
+
   function toggleFavorite(id) {
     const movie = movies.find((item) => item.id === id)
     const wasFavorite = favorites.includes(id)
@@ -48,11 +61,23 @@ function App() {
 
   return (
     <div className="app">
-      <Header favoriteCount={favorites.length} />
+      <Header favoriteCount={movies.filter((movie) => favorites.includes(movie.id)).length} />
       <main className="app__main">
         <Hero movie={featuredMovie} search={search} onSearchChange={setSearch} />
-        <Premieres />
-        <MovieList movies={movies} search={search === '' ? '' : debouncedSearch} favorites={favorites} onToggleFavorite={toggleFavorite} />
+        <Premieres movies={movies.slice(0, 5)} status={status} />
+        <MovieList
+          movies={movies}
+          search={search === '' ? '' : debouncedSearch}
+          favorites={favorites}
+          onToggleFavorite={toggleFavorite}
+          status={status}
+          error={error}
+          onRetry={retry}
+          pending={pending}
+          feedback={feedback}
+          onCreate={addToCartelera}
+          onDelete={deleteFromCartelera}
+        />
       </main>
       <Footer />
       <div className="toast-region" role="status" aria-live="polite" aria-atomic="true">
