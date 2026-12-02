@@ -1,6 +1,6 @@
 import '../styles/Header.css'
 
-function Header({ favoriteCount, shopActive = false }) {
+function Header({ favoriteCount, shopActive = false, cartCount, user, onLogout }) {
   return (
     <header className="header">
       <div className="container header__inner">
@@ -23,7 +23,12 @@ function Header({ favoriteCount, shopActive = false }) {
             </li>
           </ul>
         </nav>
-        {favoriteCount !== undefined && <span className="header__favorites" aria-label={`${favoriteCount} películas favoritas`}>★ Favoritas: {favoriteCount}</span>}
+        <div className="header__session">
+          {favoriteCount !== undefined && <span className="header__favorites" aria-label={`${favoriteCount} películas favoritas`}>★ Favoritas: {favoriteCount}</span>}
+          <a className="header__cart" href="#tienda/carrito" aria-label={`Carrito: ${cartCount} unidades`}>Carrito <strong>{cartCount}</strong></a>
+          {shopActive && <a href="#tienda/pedidos">Mis pedidos</a>}
+          {shopActive && (user ? <><span>{user.first_name || user.username}</span><button className="header__logout" type="button" onClick={onLogout}>Salir</button></> : <a href="#tienda/ingreso">Ingresar</a>)}
+        </div>
       </div>
     </header>
   )

@@ -9,6 +9,10 @@ export const cinemaRequestOptions = {
   baseURL: import.meta.env?.VITE_API_URL || 'http://localhost:3001/api',
 }
 
+export function tokenOptions(token) {
+  return token ? { headers: { Authorization: `Token ${token}` } } : {}
+}
+
 export function describeApiError(error) {
   const body = error.response?.data
   if (typeof body?.detail === 'string') return body.detail

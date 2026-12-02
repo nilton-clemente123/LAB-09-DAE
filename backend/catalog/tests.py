@@ -3,9 +3,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
 from .management.commands.seed_catalog import make_product_image
@@ -19,6 +21,8 @@ class CatalogTests(APITestCase):
         self.category = Category.objects.create(
             name='Entradas de prueba', description='Acceso al cine.',
         )
+        staff = get_user_model().objects.create_user(username='catalog-staff', is_staff=True)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {Token.objects.create(user=staff).key}')
 
     def product_fields(self):
         return {
@@ -105,3 +109,11 @@ class CatalogTests(APITestCase):
         self.assertNotIn('access-control-allow-origin', self.client.get(
             '/api/products/', headers={'origin': 'http://localhost:9999'},
         ).headers)
+
+    def test_catalog_is_public_but_stock_and_prices_are_not_publicly_writable(self):
+        self.client.credentials()
+        self.assertEqual(self.client.get('/api/products/').status_code, 200)
+        self.assertEqual(self.client.post('/api/products/', {}).status_code, 401)
+        customer = get_user_model().objects.create_user(username='catalog-customer')
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {Token.objects.create(user=customer).key}')
+        self.assertEqual(self.client.patch('/api/products/1/', {'stock': 900}).status_code, 403)

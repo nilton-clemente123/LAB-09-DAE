@@ -25,7 +25,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'corsheaders',
     'rest_framework',
+    'rest_framework.authtoken',
+    'accounts',
     'catalog',
+    'orders',
 ]
 
 MIDDLEWARE = [
@@ -79,11 +82,13 @@ cors_origin = os.environ.get(
 CORS_ALLOWED_ORIGINS = [cors_origin] if cors_origin else []
 CORS_URLS_REGEX = r'^/api/'
 CORS_ALLOW_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS')
-CORS_ALLOW_HEADERS = ('content-type',)
+CORS_ALLOW_HEADERS = ('content-type', 'authorization')
 
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny'
-        if DEBUG else 'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_THROTTLE_RATES': {'login': '15/minute'},
 }

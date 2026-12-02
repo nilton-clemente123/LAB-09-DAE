@@ -1,5 +1,7 @@
 # Laboratorio 13 — Estructura de una aplicación de comercio electrónico
 
+> Desde la semana 14, modificar productos o categorías exige una cuenta de personal. Para repetir los casos de alta, edición y baja de este informe, ingresa a la tienda con dicha cuenta.
+
 - **Alumno:** Nilton Clemente.
 - **Desarrollo:** catálogo de la tienda CineLux sobre la cartelera de la semana 12.
 - **Curso:** Desarrollo de Aplicaciones Empresariales · 4-C24-A.

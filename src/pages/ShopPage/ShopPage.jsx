@@ -7,7 +7,7 @@ import { productService } from '../../services/productService.js'
 import ProductEditor from './ProductEditor.jsx'
 import './ShopPage.css'
 
-export default function ShopPage({ route }) {
+export default function ShopPage({ route, session, cart }) {
   const { status, products, categories, error, retry, saveLocally, removeLocally } = useCatalog()
   const [categoryId, setCategoryId] = useState('')
   const [pendingId, setPendingId] = useState(null)
@@ -29,7 +29,7 @@ export default function ShopPage({ route }) {
     setPendingId(product.id)
     setNotice(null)
     try {
-      await productService.remove(product.id)
+      await productService.remove(product.id, session.token)
       removeLocally(product.id)
       setNotice({ message: `Se eliminó «${product.name}».` })
     } catch (error) {
@@ -50,7 +50,7 @@ export default function ShopPage({ route }) {
         </div>
       )}
       {status === 'success' && (editor ? (
-        <ProductEditor key={route} productId={productId} categories={categories} onSaved={onSaved} />
+        <ProductEditor key={route} productId={productId} categories={categories} onSaved={onSaved} token={session.token} />
       ) : (
         <>
           <header className="shop__hero">
@@ -59,7 +59,7 @@ export default function ShopPage({ route }) {
               <h1>Haz tu próxima función especial.</h1>
               <p>Explora entradas, snacks y recuerdos para disfrutar el cine a tu manera.</p>
             </div>
-            {pendingId === null && <a className="btn btn--primary" href="#tienda/nuevo">+ Agregar producto</a>}
+            {session?.user.is_staff && pendingId === null && <a className="btn btn--primary" href="#tienda/nuevo">+ Agregar producto</a>}
           </header>
           <section aria-labelledby="shop-catalog-title">
             <div className="shop__toolbar">
@@ -78,7 +78,10 @@ export default function ShopPage({ route }) {
             {notice && <p className={`shop__state shop__state--${notice.error ? 'error' : 'success'}`} role={notice.error ? 'alert' : 'status'}>{notice.message}</p>}
             {visibleProducts.length ? (
               <div className="shop__grid">
-                {visibleProducts.map((product) => <ProductCard key={product.id} product={product} pendingId={pendingId} onRemove={removeProduct} />)}
+                {visibleProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} pendingId={pendingId} onRemove={removeProduct}
+                    canManage={session?.user.is_staff} onAdd={cart.add} quantity={cart.lines.find(({ id }) => id === product.id)?.quantity ?? 0} />
+                ))}
               </div>
             ) : <p className="shop__state" role="status">{category ? 'No hay productos en esta categoría.' : 'Todavía no hay productos en el catálogo.'}</p>}
           </section>

@@ -6,11 +6,13 @@ import Footer from './components/Footer'
 import Premieres from './components/Premieres'
 import { useDebounce } from './hooks/useDebounce'
 import { useMovies } from './hooks/useMovies'
-import ShopPage from './pages/ShopPage/ShopPage.jsx'
+import { useCart } from './hooks/useCart.js'
+import { useShopSession } from './hooks/useShopSession.js'
+import ShopRoutes from './pages/ShopPage/ShopRoutes.jsx'
 import './styles/Toast.css'
 import './styles/App.css'
 
-function CinemaPage() {
+function CinemaPage({ cartCount }) {
   const { movies, status, error, retry, pending, feedback, createMovie, removeMovie } = useMovies()
   const featuredMovie = movies.find((movie) => movie.featured) ?? movies[0]
   const [search, setSearch] = useState('')
@@ -62,7 +64,7 @@ function CinemaPage() {
 
   return (
     <div className="app">
-      <Header favoriteCount={movies.filter((movie) => favorites.includes(movie.id)).length} />
+      <Header favoriteCount={movies.filter((movie) => favorites.includes(movie.id)).length} cartCount={cartCount} />
       <main className="app__main">
         <Hero movie={featuredMovie} search={search} onSearchChange={setSearch} />
         <Premieres movies={movies.slice(0, 5)} status={status} />
@@ -90,6 +92,8 @@ function CinemaPage() {
 
 function App() {
   const [route, setRoute] = useState(() => window.location.hash)
+  const cart = useCart()
+  const auth = useShopSession()
 
   useEffect(() => {
     const onHashChange = () => setRoute(window.location.hash)
@@ -97,19 +101,13 @@ function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const shopRoute = /^#tienda(?:\/nuevo|\/[1-9]\d*\/editar)?$/.test(route)
+  const shopRoute = /^#tienda(?:\/(?:nuevo|carrito|pedidos|ingreso(?:\/(?:carrito|pedidos))?|[1-9]\d*(?:\/editar)?))?$/.test(route)
   useEffect(() => {
     if (shopRoute) window.scrollTo({ top: 0, behavior: 'instant' })
     else if (route) document.getElementById(route.slice(1))?.scrollIntoView()
   }, [route, shopRoute])
 
-  return shopRoute ? (
-    <div className="app">
-      <Header shopActive />
-      <ShopPage route={route} />
-      <Footer />
-    </div>
-  ) : <CinemaPage />
+  return shopRoute ? <ShopRoutes route={route} auth={auth} cart={cart} /> : <CinemaPage cartCount={cart.count} />
 }
 
 export default App

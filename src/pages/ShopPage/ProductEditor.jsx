@@ -6,7 +6,7 @@ import { productService } from '../../services/productService.js'
 
 const loading = { status: 'loading', product: null, error: '' }
 
-export default function ProductEditor({ productId, categories, onSaved }) {
+export default function ProductEditor({ productId, categories, onSaved, token }) {
   const [attempt, setAttempt] = useState(0)
   const [detail, setDetail] = useState(productId ? loading : { ...loading, status: 'success' })
 
@@ -37,7 +37,7 @@ export default function ProductEditor({ productId, categories, onSaved }) {
       )}
       {detail.status === 'success' && (categories.length ? (
         <ProductForm product={detail.product} categories={categories} onSave={async (data) => {
-          const saved = productId ? await productService.update(productId, data) : await productService.create(data)
+          const saved = productId ? await productService.update(productId, data, token) : await productService.create(data, token)
           onSaved(saved, Boolean(productId))
         }} />
       ) : <p className="shop__state" role="status">No hay categorías. Crea una desde el administrador de Django para continuar.</p>)}
