@@ -6,10 +6,11 @@ import Footer from './components/Footer'
 import Premieres from './components/Premieres'
 import { useDebounce } from './hooks/useDebounce'
 import { useMovies } from './hooks/useMovies'
+import ShopPage from './pages/ShopPage/ShopPage.jsx'
 import './styles/Toast.css'
 import './styles/App.css'
 
-function App() {
+function CinemaPage() {
   const { movies, status, error, retry, pending, feedback, createMovie, removeMovie } = useMovies()
   const featuredMovie = movies.find((movie) => movie.featured) ?? movies[0]
   const [search, setSearch] = useState('')
@@ -85,6 +86,30 @@ function App() {
       </div>
     </div>
   )
+}
+
+function App() {
+  const [route, setRoute] = useState(() => window.location.hash)
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const shopRoute = /^#tienda(?:\/nuevo|\/[1-9]\d*\/editar)?$/.test(route)
+  useEffect(() => {
+    if (shopRoute) window.scrollTo({ top: 0, behavior: 'instant' })
+    else if (route) document.getElementById(route.slice(1))?.scrollIntoView()
+  }, [route, shopRoute])
+
+  return shopRoute ? (
+    <div className="app">
+      <Header shopActive />
+      <ShopPage route={route} />
+      <Footer />
+    </div>
+  ) : <CinemaPage />
 }
 
 export default App

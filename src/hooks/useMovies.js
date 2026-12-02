@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createMoviesApi, describeMovieError } from '../api/movies.js'
+import { createMoviesApi, describeMovieError } from '../services/movieService.js'
 
 const api = createMoviesApi()
 

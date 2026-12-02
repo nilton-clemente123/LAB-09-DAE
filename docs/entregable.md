@@ -1,4 +1,4 @@
-# Entregable — CineLux
+# Entregable — CineLux, semana 12
 
 La [guía de puesta en marcha](../README.md) incluye la instalación, los puertos, las variables de entorno y la comprobación manual de la interfaz.
 
@@ -14,7 +14,7 @@ La [guía de puesta en marcha](../README.md) incluye la instalación, los puerto
 
 ## Flujo de datos y estados
 
-`App` usa `useMovies`, que llama a `src/api/movies.js`. Axios consulta la API y `movieAdapter.js` transforma los campos del servidor (`titulo`, `horarios`, etc.) al modelo que consumen los componentes. El banner, el carrusel y la cartelera comparten esa lista. Cuando el servidor confirma un `POST` o `DELETE`, se actualiza la lista en React sin recargar ni volver a solicitar el catálogo completo.
+`CinemaPage` usa `useMovies`, que llama a `src/services/movieService.js`. Axios consulta la API y `movieAdapter.js` transforma los campos del servidor (`titulo`, `horarios`, etc.) al modelo que consumen los componentes. El banner, el carrusel y la cartelera comparten esa lista. Cuando el servidor confirma un `POST` o `DELETE`, se actualiza la lista en React sin recargar ni volver a solicitar el catálogo completo.
 
 - **Carga:** aviso «Cargando cartelera…» y esqueleto en el carrusel.
 - **Datos:** tarjetas y formulario; se diferencia un catálogo vacío de una búsqueda sin coincidencias.

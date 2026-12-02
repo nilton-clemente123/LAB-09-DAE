@@ -1,9 +1,47 @@
-# CineLux — Cartelera de películas
+# CineLux — Cartelera y tienda
 
 Proyecto de **Desarrollo de Aplicaciones Empresariales · Servicios Web · 4-C24-A**.
-El cliente está hecho con React y Vite; el servidor expone una API HTTP en Node.js. React usa Axios para listar, agregar y eliminar películas sin recargar la página.
+La **semana 13** añade un catálogo comercial en Django REST Framework al proyecto React existente. La **semana 12** conserva su cartelera y su API de Node.js. Ambos módulos conviven en el mismo repositorio.
 
-## Cómo levantar los dos servicios
+## Semana 13 — Cómo levantar la tienda
+
+Requisitos: Python 3.12 o superior, Node.js 22.12 o superior y npm. Desde la raíz, prepara la API y carga los datos de demostración:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+python backend/manage.py migrate
+python backend/manage.py seed_catalog
+python backend/manage.py runserver 127.0.0.1:8000
+```
+
+En Windows PowerShell, crea el entorno con `py -3.12 -m venv .venv` y actívalo con `.\.venv\Scripts\Activate.ps1`. Los comandos siguientes con `python` son los mismos.
+
+En otra terminal:
+
+```bash
+npm ci
+npm run dev
+```
+
+- **Tienda React:** `http://localhost:5173/#tienda`. Para la tienda solo se necesitan Django y Vite.
+- **API navegable:** `http://localhost:8000/api/products/` y `http://localhost:8000/api/categories/`.
+- **Administrador:** `http://localhost:8000/admin/`. Ejecuta `python backend/manage.py createsuperuser` una vez y usa tus propias credenciales.
+
+`seed_catalog` crea tres categorías y ocho productos con imágenes locales. La base SQLite y las imágenes se guardan en `backend/db.sqlite3` y `backend/media/`; no se versionan. Para cambiar la URL del catálogo, copia `.env.example` a `.env.local` y modifica `VITE_CATALOG_API_URL`; Django permite `http://localhost:5173` por defecto y lee `CORS_ORIGIN` del entorno. `DJANGO_SECRET_KEY` se toma del entorno; en desarrollo se genera una clave temporal si no está definida. Mantén el servidor en loopback: el CRUD de demostración admite peticiones anónimas mientras `DJANGO_DEBUG=1`.
+
+```bash
+python backend/manage.py check
+python backend/manage.py test catalog
+npm test
+npm run lint
+npm run build
+```
+
+Consulta el [informe de la semana 13](docs/laboratorio-13.md) para ver el diagrama, la tabla de API, las capturas y los casos de prueba.
+
+## Semana 12 — Cómo levantar la cartelera
 
 Requisito: Node.js 22.12 o superior y npm. Ejecuta los comandos desde la raíz del repositorio.
 
@@ -18,7 +56,7 @@ npm ci
 
 Abre **`http://localhost:5173`**. Vite conserva el puerto indicado: si está ocupado, avisa en vez de elegir otro. Usa `localhost` en el navegador: `127.0.0.1` como origen del cliente no coincide con el permiso predeterminado.
 
-### Configuración opcional
+### Configuración opcional de la cartelera
 
 | Archivo local | Variable | Valor predeterminado y función |
 | --- | --- | --- |
@@ -28,7 +66,7 @@ Abre **`http://localhost:5173`**. Vite conserva el puerto indicado: si está ocu
 
 No se usa un proxy de Vite: el navegador llama directamente al puerto de la API. El servidor responde a los preflight `OPTIONS` de creación y eliminación. Solo admite los métodos de cada ruta y, para `POST`, el encabezado `Content-Type`. No habilita comodines ni credenciales.
 
-## Cómo comprobar la entrega
+### Cómo comprobar la cartelera
 
 1. Abre la cartelera. Para distinguir **Cargando cartelera…** de los datos, activa una red lenta en las herramientas del navegador y recarga.
 2. En **Agregar película**, escribe un título y envíalo. Debe aparecer una tarjeta nueva sin recargar. Puedes abrir **Detalles opcionales** para registrar horarios, póster y otros datos.
@@ -42,12 +80,12 @@ npm run lint   # revisión estática
 npm run build  # compila el cliente
 ```
 
-## Estructura y observaciones
+### Estructura y observaciones de la cartelera
 
-- `src/`: cliente React. `src/api/movies.js` centraliza Axios; `src/hooks/useMovies.js` mantiene la lista y el estado de las peticiones.
+- `src/`: cliente React. `src/services/movieService.js` encapsula las peticiones de la cartelera; `src/hooks/useMovies.js` mantiene la lista y el estado de las peticiones.
 - `server/`: API y catálogo inicial. En el primer arranque se crea `server/data/movies.json`, que conserva los cambios tras reiniciar. Este archivo no se versiona. Para restaurar los datos de ejemplo, detén la API, borra el archivo y vuelve a levantarla.
 - `tests/`: pruebas automatizadas. Las pruebas de API usan un directorio temporal y no modifican la cartelera local.
 - La búsqueda sigue aplicando un retardo de 500 ms y las favoritas se conservan en `localStorage`. La sección de estrenos muestra hasta cinco películas del catálogo de demostración; no depende de una fuente de estrenos externa.
 - Es un laboratorio local sin usuarios ni inicio de sesión. CORS controla el acceso desde otros orígenes en el navegador; **no** sustituye la autenticación si se publica la API.
 
-Consulta [las observaciones de entrega](docs/entregable.md) para el contrato de la API y la comprobación de CORS.
+Consulta [las observaciones de la semana 12](docs/entregable.md) para el contrato de la API y la comprobación de CORS.

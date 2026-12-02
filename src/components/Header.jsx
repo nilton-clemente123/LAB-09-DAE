@@ -1,6 +1,6 @@
 import '../styles/Header.css'
 
-function Header({ favoriteCount }) {
+function Header({ favoriteCount, shopActive = false }) {
   return (
     <header className="header">
       <div className="container header__inner">
@@ -16,11 +16,14 @@ function Header({ favoriteCount }) {
               <a href="#estrenos">Estrenos</a>
             </li>
             <li>
+              <a href="#tienda" aria-current={shopActive ? 'page' : undefined}>Tienda</a>
+            </li>
+            <li>
               <a href="#contacto">Contacto</a>
             </li>
           </ul>
         </nav>
-        <span className="header__favorites" aria-label={`${favoriteCount} películas favoritas`}>★ Favoritas: {favoriteCount}</span>
+        {favoriteCount !== undefined && <span className="header__favorites" aria-label={`${favoriteCount} películas favoritas`}>★ Favoritas: {favoriteCount}</span>}
       </div>
     </header>
   )

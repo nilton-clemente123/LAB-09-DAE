@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { createMovieServer, getClientOrigin } from '../server/api.js'
 import { createMovieStore } from '../server/movieStore.js'
-import { createMoviesApi } from '../src/api/movies.js'
+import { createMoviesApi } from '../src/services/movieService.js'
 
 const origin = 'http://localhost:5173'
 

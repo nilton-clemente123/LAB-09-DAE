@@ -13,6 +13,11 @@ dist-ssr
 *.local
 .env.api
 /server/data/
+.venv/
+__pycache__/
+*.py[cod]
+/backend/db.sqlite3*
+/backend/media/
 
 # Editor directories and files
 .vscode/*
